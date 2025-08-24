@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pencatatan Transportasi</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .sidebar {
+            background-color: #1e3a8a;
+            color: #d1d5db;
+            min-height: 100vh;
+        }
+        .sidebar-link {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: #172554;
+            color: #ffffff;
+        }
+        .dashboard-card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar d-flex flex-column p-4 sticky-top">
+            <h1 class="text-white text-3xl font-bold mb-8">Manajemen Transportasi</h1>
+            <div id="dashboard-link" class="sidebar-link active rounded-lg flex items-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-dashboard"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>Dashboard</span>
+            </div>
+            <div id="passenger-link" class="sidebar-link rounded-lg flex items-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Penumpang</span>
+            </div>
+            <div id="revenue-link" class="sidebar-link rounded-lg flex items-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dollar-sign"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Revenue</span>
+            </div>
+            <div id="travel-link" class="sidebar-link rounded-lg flex items-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-briefcase"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/><path d="M12 12h.01"/></svg>
+                <span>Travel Partner</span>
+            </div>
+            <div id="forecast-link" class="sidebar-link rounded-lg flex items-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <span>Forecast</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-grow p-8">
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="content-section">
+                <h2 class="text-4xl font-bold text-gray-800 mb-6">Dashboard</h2>
+                <div class="row g-4 mb-8">
+                    <div class="col-md-4">
+                        <div class="dashboard-card p-6 text-center">
+                            <h3 class="text-gray-500 text-lg mb-2">Total Penumpang Hari Ini</h3>
+                            <p id="total-passengers" class="text-5xl font-extrabold text-blue-600">0</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dashboard-card p-6 text-center">
+                            <h3 class="text-gray-500 text-lg mb-2">Total Revenue Hari Ini</h3>
+                            <p id="total-revenue" class="text-4xl font-extrabold text-green-600">Rp 0</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dashboard-card p-6 text-center">
+                            <h3 class="text-gray-500 text-lg mb-2">Total Travel Partner</h3>
+                            <p id="total-travel-partners" class="text-4xl font-extrabold text-purple-600">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Tren Penumpang Minggu Ini</h3>
+                            <!-- Chart.js Canvas for weekly trend -->
+                            <div class="w-full">
+                                <canvas id="weekly-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Jumlah Penumpang per Travel Partner</h3>
+                            <!-- Chart.js Canvas for travel partner passenger count -->
+                            <div class="w-full">
+                                <canvas id="travel-partner-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="dashboard-card p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Revenue Mingguan</h3>
+                            <!-- Chart.js Canvas for weekly revenue -->
+                            <div class="w-full">
+                                <canvas id="weekly-revenue-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Penumpang Section -->
+            <div id="passenger-section" class="content-section" style="display: none;">
+                <h2 class="text-4xl font-bold text-gray-800 mb-6">Data Penumpang</h2>
+                <div class="dashboard-card p-6">
+                    <div class="mb-4">
+                        <input type="text" id="search-input" class="form-control rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" placeholder="Cari nama atau tujuan...">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th scope="col">Nama</th>
+                                    <th scope="col">Tujuan</th>
+                                    <th scope="col">Kategori</th>
+                                    <th scope="col">Travel Partner</th>
+                                    <th scope="col">No. Seat</th>
+                                    <th scope="col">Maskapai</th>
+                                    <th scope="col">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="passenger-table-body">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Section -->
+            <div id="revenue-section" class="content-section" style="display: none;">
+                <h2 class="text-4xl font-bold text-gray-800 mb-6">Laporan Revenue</h2>
+                <div class="dashboard-card p-6">
+                    <div class="d-flex justify-content-start gap-2 mb-4">
+                        <button id="daily-revenue-btn" class="btn btn-primary rounded-md">Harian</button>
+                        <button id="weekly-revenue-btn" class="btn btn-outline-primary rounded-md">Mingguan</button>
+                        <button id="monthly-revenue-btn" class="btn btn-outline-primary rounded-md">Bulanan</button>
+                    </div>
+                    <p class="text-gray-600 mb-4">Ringkasan Total Revenue: <strong id="current-revenue-total"></strong></p>
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="w-full">
+                                <canvas id="revenue-chart-main"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Travel Partner Section -->
+            <div id="travel-section" class="content-section" style="display: none;">
+                <h2 class="text-4xl font-bold text-gray-800 mb-6">Kerja Sama dengan Travel Partner</h2>
+                <div class="dashboard-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Tambah Travel Partner</h3>
+                    <div class="row g-3 mb-6">
+                        <div class="col-md-4">
+                            <label for="travel-name" class="form-label">Nama Travel</label>
+                            <input type="text" class="form-control" id="travel-name" placeholder="Nama Travel">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="seat-quota" class="form-label">Kuota Seat (Umrah)</label>
+                            <input type="number" class="form-control" id="seat-quota" placeholder="Jumlah Kuota">
+                        </div>
+                         <div class="col-md-4">
+                            <label for="pic" class="form-label">PIC</label>
+                            <input type="text" class="form-control" id="pic" placeholder="Nama PIC">
+                        </div>
+                         <div class="col-md-6">
+                            <label for="address" class="form-label">Alamat</label>
+                            <input type="text" class="form-control" id="address" placeholder="Alamat Travel">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">No. Telepon</label>
+                            <input type="tel" class="form-control" id="phone" placeholder="Nomor Telepon">
+                        </div>
+                        <div class="col-md-12">
+                            <button id="add-travel-btn" class="btn btn-success rounded-md w-full">Tambah Travel Partner</button>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Daftar Travel Partner</h3>
+                        <p class="text-gray-600">Laporan kontribusi per travel dan monitoring pembayaran.</p>
+                    </div>
+                    <div class="table-responsive mt-4">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th scope="col">Nama Travel</th>
+                                    <th scope="col">Kuota Seat</th>
+                                    <th scope="col">Penumpang Terisi</th>
+                                    <th scope="col">Kontribusi (%)</th>
+                                    <th scope="col">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="travel-table-body">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Section -->
+            <div id="forecast-section" class="content-section" style="display: none;">
+                <h2 class="text-4xl font-bold text-gray-800 mb-6">Forecast & Prediksi</h2>
+                <div class="dashboard-card p-6">
+                    <p class="text-gray-600 mb-4">Sistem ini memprediksi permintaan berdasarkan data historis 3 bulan terakhir. Grafik di bawah ini menampilkan tren historis dan prediksi untuk beberapa metrik penting.</p>
+
+                    <div class="row g-4 mb-6">
+                        <div class="col-md-6">
+                            <div class="bg-gray-100 p-4 rounded-lg">
+                                <h4 class="text-lg font-bold mb-2">Passenger Forecast</h4>
+                                <p class="text-sm text-gray-500 mb-2">Prediksi Jumlah Penumpang</p>
+                                <canvas id="passenger-forecast-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-gray-100 p-4 rounded-lg">
+                                <h4 class="text-lg font-bold mb-2">Revenue Forecast</h4>
+                                <p class="text-sm text-gray-500 mb-2">Prediksi Total Revenue</p>
+                                <canvas id="revenue-forecast-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4 mb-6">
+                        <div class="col-md-12">
+                            <div class="bg-gray-100 p-4 rounded-lg">
+                                <h4 class="text-lg font-bold mb-2">Seat Load Factor (SLF) Forecast</h4>
+                                <p class="text-sm text-gray-500 mb-2">Prediksi Persentase Keterisian Kursi</p>
+                                <canvas id="slf-forecast-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="dashboard-card p-6">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4">Analisis Seasonality & Tren</h3>
+                                <p class="text-gray-600">Dalam sistem nyata, tren musiman (seperti liburan sekolah, hari raya, atau musim haji/umrah) dan tren jangka panjang akan diidentifikasi secara otomatis dari data historis. Misalnya, sistem akan mengetahui bahwa permintaan untuk penerbangan Umrah akan meningkat tajam pada bulan-bulan tertentu.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="dashboard-card p-6">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4">Scenario Planning</h3>
+                                <p class="text-gray-600">Ini adalah kemampuan untuk memodelkan dampak dari berbagai skenario bisnis. Contohnya:</p>
+                                <ul class="list-disc list-inside mt-2 text-gray-600">
+                                    <li>Bagaimana jika harga tiket dinaikkan 10%?</li>
+                                    <li>Bagaimana dampak penambahan rute baru?</li>
+                                    <li>Apa pengaruh dari kampanye pemasaran yang agresif?</li>
+                                </ul>
+                                <p class="mt-2 text-gray-600">Sistem akan menghitung ulang proyeksi berdasarkan parameter yang diubah, memberikan manajer wawasan yang lebih baik untuk pengambilan keputusan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for general details -->
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-xl">
+                <div class="modal-header bg-blue-600 text-white rounded-t-xl">
+                    <h5 class="modal-title font-bold" id="detailModalLabel">Detail Data</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modal-content-body">
+                        <!-- Detail data will be rendered here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-md" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for travel partner payment status -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-xl">
+                <div class="modal-header bg-green-600 text-white rounded-t-xl">
+                    <h5 class="modal-title font-bold" id="paymentModalLabel">Status Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="payment-modal-body" class="text-center">
+                        <!-- Payment data will be rendered here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-md" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+     <!-- Modal for travel partner profile -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-xl">
+                <div class="modal-header bg-purple-600 text-white rounded-t-xl">
+                    <h5 class="modal-title font-bold" id="profileModalLabel">Profil Travel Partner</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="profile-modal-body">
+                        <!-- Profile data will be rendered here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-md" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Travel Partner Detail (new modal) -->
+    <div class="modal fade" id="travelPartnerDetailModal" tabindex="-1" aria-labelledby="travelPartnerDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-xl">
+                <div class="modal-header bg-blue-600 text-white rounded-t-xl">
+                    <h5 class="modal-title font-bold" id="travelPartnerDetailModalLabel">Detail Travel Partner</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-6">
+                    <div id="travel-partner-detail-body">
+                        <!-- Content from the new detail file will be rendered here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-md" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <!-- Modal for Travel Partner Documents -->
+    <div class="modal fade" id="documentsModal" tabindex="-1" aria-labelledby="documentsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-xl">
+                <div class="modal-header bg-gray-800 text-white rounded-t-xl">
+                    <h5 class="modal-title font-bold" id="documentsModalLabel">Dokumen Kontrak</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul id="documents-list" class="list-group list-group-flush">
+                        <!-- Documents will be listed here -->
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-md" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Data dummy 50 penumpang
+        const dummyData = [
+            { id: 1, nama: "Budi Santoso", tujuan: "Jakarta", kategori: "Pribadi", seat: "12A", flightId: "GA123", revenue: 1000000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 2, nama: "Siti Aminah", tujuan: "Jeddah", kategori: "Umroh", seat: "25B", flightId: "JT456", revenue: 1500000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 3, nama: "Joko Susilo", tujuan: "Surabaya", kategori: "Pribadi", seat: "5C", flightId: "QZ789", revenue: 750000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 4, nama: "Maria Agustina", tujuan: "Jakarta", kategori: "Pribadi", seat: "15D", flightId: "IU234", revenue: 900000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 5, nama: "Abdul Hakim", tujuan: "Makkah", kategori: "Umroh", seat: "21F", flightId: "JT456", revenue: 1600000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 6, nama: "Dewi Lestari", tujuan: "Bali", kategori: "Pribadi", seat: "8E", flightId: "GA123", revenue: 1200000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 7, nama: "Rahmat Kurniadi", tujuan: "Jeddah", kategori: "Umroh", seat: "30A", flightId: "JT456", revenue: 1550000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 8, nama: "Kartika Sari", tujuan: "Jakarta", kategori: "Pribadi", seat: "10B", flightId: "QZ789", revenue: 800000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 9, nama: "Faisal Rahman", tujuan: "Surabaya", kategori: "Pribadi", seat: "18C", flightId: "IU234", revenue: 780000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 10, nama: "Nurul Hidayah", tujuan: "Makkah", kategori: "Umroh", seat: "22E", flightId: "JT456", revenue: 1700000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 11, nama: "Agus Pratama", tujuan: "Jakarta", kategori: "Pribadi", seat: "1A", flightId: "GA123", revenue: 1100000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 12, nama: "Rina Wijaya", tujuan: "Bali", kategori: "Pribadi", seat: "7B", flightId: "QZ789", revenue: 950000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 13, nama: "Ali Hasan", tujuan: "Jeddah", kategori: "Umroh", seat: "29C", flightId: "JT456", revenue: 1500000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 14, nama: "Wulan Puspita", tujuan: "Surabaya", kategori: "Pribadi", seat: "4D", flightId: "IU234", revenue: 820000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 15, nama: "Hasanudin", tujuan: "Makkah", kategori: "Umroh", seat: "20G", flightId: "JT456", revenue: 1650000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 16, nama: "Dian Sastro", tujuan: "Jakarta", kategori: "Pribadi", seat: "13A", flightId: "GA123", revenue: 1050000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 17, nama: "Yusuf Maulana", tujuan: "Jeddah", kategori: "Umroh", seat: "26H", flightId: "JT456", revenue: 1520000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 18, nama: "Putri Anggraini", tujuan: "Bali", kategori: "Pribadi", seat: "9F", flightId: "GA123", revenue: 1250000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 19, nama: "Bambang Wijaya", tujuan: "Surabaya", kategori: "Pribadi", seat: "11A", flightId: "QZ789", revenue: 760000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 20, nama: "Sinta Dewi", tujuan: "Makkah", kategori: "Umroh", seat: "23B", flightId: "JT456", revenue: 1750000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 21, nama: "Ridwan Kamil", tujuan: "Jakarta", kategori: "Pribadi", seat: "3C", flightId: "GA123", revenue: 1080000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 22, nama: "Indah Permata", tujuan: "Jeddah", kategori: "Umroh", seat: "27E", flightId: "JT456", revenue: 1580000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 23, nama: "Gani Setiawan", tujuan: "Bali", kategori: "Pribadi", seat: "6D", flightId: "GA123", revenue: 1220000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 24, nama: "Lilis Suryani", tujuan: "Surabaya", kategori: "Pribadi", seat: "14F", flightId: "IU234", revenue: 850000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 25, nama: "Fajar Nugraha", tujuan: "Makkah", kategori: "Umroh", seat: "24C", flightId: "JT456", revenue: 1680000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 26, nama: "Eko Prasetyo", tujuan: "Jakarta", kategori: "Pribadi", seat: "19G", flightId: "GA123", revenue: 980000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 27, nama: "Ratna Sari", tujuan: "Jeddah", kategori: "Umroh", seat: "28B", flightId: "JT456", revenue: 1540000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 28, nama: "Andi Saputra", tujuan: "Bali", kategori: "Pribadi", seat: "17A", flightId: "QZ789", revenue: 1150000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 29, nama: "Citra Kirana", tujuan: "Surabaya", kategori: "Pribadi", seat: "2C", flightId: "IU234", revenue: 790000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 30, nama: "Doni Setiawan", tujuan: "Makkah", kategori: "Umroh", seat: "31D", flightId: "JT456", revenue: 1800000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 31, nama: "Rizky Firmansyah", tujuan: "Jakarta", kategori: "Pribadi", seat: "4E", flightId: "GA123", revenue: 1020000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 32, nama: "Wina Amelia", tujuan: "Jeddah", kategori: "Umroh", seat: "32F", flightId: "JT456", revenue: 1570000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 33, nama: "Hari Subagio", tujuan: "Bali", kategori: "Pribadi", seat: "16C", flightId: "GA123", revenue: 1210000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 34, nama: "Linda Permatasari", tujuan: "Surabaya", kategori: "Pribadi", seat: "7G", flightId: "IU234", revenue: 830000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 35, nama: "Taufik Hidayat", tujuan: "Makkah", kategori: "Umroh", seat: "33A", flightId: "JT456", revenue: 1690000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 36, nama: "Sari Handayani", tujuan: "Jakarta", kategori: "Pribadi", seat: "20B", flightId: "QZ789", revenue: 1040000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 37, nama: "Bagas Wirawan", tujuan: "Jeddah", kategori: "Umroh", seat: "34D", flightId: "JT456", revenue: 1590000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 38, nama: "Putra Sanjaya", tujuan: "Bali", kategori: "Pribadi", seat: "18H", flightId: "GA123", revenue: 1280000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 39, nama: "Maya Pratiwi", tujuan: "Surabaya", kategori: "Pribadi", seat: "9C", flightId: "IU234", revenue: 880000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 40, nama: "Yanto Sutrisno", tujuan: "Makkah", kategori: "Umroh", seat: "35E", flightId: "JT456", revenue: 1720000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 41, nama: "Febrianto Putra", tujuan: "Jakarta", kategori: "Pribadi", seat: "11D", flightId: "GA123", revenue: 1120000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 42, nama: "Rani Suryati", tujuan: "Jeddah", kategori: "Umroh", seat: "36F", flightId: "JT456", revenue: 1620000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 43, nama: "Adi Nugroho", tujuan: "Bali", kategori: "Pribadi", seat: "22A", flightId: "GA123", revenue: 1300000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 44, nama: "Bella Kusuma", tujuan: "Surabaya", kategori: "Pribadi", seat: "13C", flightId: "IU234", revenue: 910000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 45, nama: "Cahyo Utomo", tujuan: "Makkah", kategori: "Umroh", seat: "37B", flightId: "JT456", revenue: 1850000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" },
+            { id: 46, nama: "Fika Ramadhani", tujuan: "Jakarta", kategori: "Pribadi", seat: "6F", flightId: "GA123", revenue: 1150000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 47, nama: "Dedi Suryadi", tujuan: "Jeddah", kategori: "Umroh", seat: "38C", flightId: "JT456", revenue: 1600000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Umroh Amanah" },
+            { id: 48, nama: "Risa Fitriana", tujuan: "Bali", kategori: "Pribadi", seat: "15E", flightId: "QZ789", revenue: 1180000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 49, nama: "Yoga Pratama", tujuan: "Surabaya", kategori: "Pribadi", seat: "8B", flightId: "IU234", revenue: 840000, tanggal: "2025-08-24", isTravelPartner: false, travelPartner: null },
+            { id: 50, nama: "Zara Putri", tujuan: "Makkah", kategori: "Umroh", seat: "39A", flightId: "JT456", revenue: 1780000, tanggal: "2025-08-24", isTravelPartner: true, travelPartner: "Berkah Travel" }
+        ];
+
+        // Data dummy untuk tren bulanan (3 bulan)
+        const monthlyData = [
+            { bulan: "Juni", penumpang: 250, revenue: 250000000, totalSeats: 400 },
+            { bulan: "Juli", penumpang: 320, revenue: 300000000, totalSeats: 500 },
+            { bulan: "Agustus", penumpang: 450, revenue: 420000000, totalSeats: 600 },
+        ];
+        
+        // Data dummy untuk revenue mingguan
+        const weeklyRevenueData = {
+            labels: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+            datasets: [{
+                label: 'Revenue Mingguan',
+                data: [5000000, 7500000, 6000000, 8500000, 10000000, 9500000, 12000000],
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                tension: 0.4,
+                fill: true
+            }]
+        };
+
+        // Data dummy untuk Travel Partner
+        const travelPartnersData = [
+            { 
+                name: "Umroh Amanah", quota: 10, passengers: 5, paymentStatus: 'Lunas', 
+                pic: "Ahmad", address: "Jl. Merdeka No. 10", phone: "08123456789", 
+                totalAllocatedSeats: 320, seatsSold: 284, revenue: 1245000000, accountsReceivable: 185000000,
+                contractStatus: "Kontrak 2025", sla: "Net 7",
+                weeklySales: [18, 22, 25, 24, 28, 30, 31, 29, 35, 36, 34, 38],
+                documents: [
+                    { name: "Perjanjian Kerjasama 2025", url: "https://example.com/docs/contract_amanah.pdf" },
+                    { name: "Lampiran Harga Umroh", url: "https://example.com/docs/pricing_amanah.xlsx" }
+                ],
+                notes: ['Follow-up pembayaran invoice 001, konfirmasi transfer Jumat.', 'Ajukan kenaikan kuota rute CGK → JED untuk musim tinggi.']
+            },
+            { 
+                name: "Berkah Travel", quota: 15, passengers: 5, paymentStatus: 'Belum Lunas', 
+                pic: "Fatimah", address: "Jl. Sudirman No. 25", phone: "08234567890", 
+                totalAllocatedSeats: 250, seatsSold: 200, revenue: 1050000000, accountsReceivable: 150000000,
+                contractStatus: "Kontrak 2025", sla: "Net 14",
+                weeklySales: [10, 15, 12, 18, 20, 22, 25, 28, 26, 30, 32, 35],
+                documents: [
+                    { name: "Perjanjian Kerjasama 2025", url: "https://example.com/docs/contract_berkah.pdf" },
+                    { name: "Lampiran Harga Pribadi", url: "https://example.com/docs/pricing_berkah.xlsx" }
+                ],
+                notes: ['Konfirmasi jadwal pembayaran termin kedua.']
+            },
+        ];
+
+        // Variabel global untuk instance Chart
+        let revenueChartInstance = null;
+        let weeklyChartInstance = null;
+        let travelPartnerChartInstance = null;
+        let weeklyRevenueChartInstance = null;
+        let passengerForecastChartInstance = null;
+        let revenueForecastChartInstance = null;
+        let slfForecastChartInstance = null;
+
+
+        // Fungsi untuk meng-handle navigasi
+        function handleNavigation(event) {
+            // Hapus kelas 'active' dari semua link
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            // Tambahkan kelas 'active' ke link yang diklik
+            event.currentTarget.classList.add('active');
+
+            // Sembunyikan semua section
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Tampilkan section yang sesuai
+            const sectionId = event.currentTarget.id.replace('-link', '-section');
+            document.getElementById(sectionId).style.display = 'block';
+
+            // Render ulang chart saat pindah ke halaman dashboard atau forecast
+            if (sectionId === 'dashboard-section') {
+                renderWeeklyChart();
+                renderTravelPartnerChart();
+                renderWeeklyRevenueChart();
+            } else if (sectionId === 'forecast-section') {
+                renderForecastCharts();
+            } else if (sectionId === 'revenue-section') {
+                renderRevenueChart('mingguan'); // Tampilkan default mingguan
+            } else if (sectionId === 'travel-section') {
+                renderTravelPartnerTable();
+            }
+        }
+
+        // Fungsi untuk menampilkan modal detail
+        function showDetails(data) {
+            const modalBody = document.getElementById('modal-content-body');
+            modalBody.innerHTML = '';
+            
+            for (const key in data) {
+                const row = document.createElement('div');
+                row.className = 'd-flex justify-content-between py-2 border-b';
+                
+                let value = data[key];
+                if (typeof value === 'boolean') {
+                    value = value ? 'Ya' : 'Tidak';
+                } else if (key === 'revenue' || key === 'quota') {
+                    value = `Rp ${new Intl.NumberFormat('id-ID').format(value)}`;
+                } else if (key === 'seatQuota' || key === 'passengers') {
+                    value = new Intl.NumberFormat('id-ID').format(value);
+                }
+
+                row.innerHTML = `<span class="font-bold capitalize">${key.replace(/([A-Z])/g, ' $1').trim()}:</span> <span>${value}</span>`;
+                modalBody.appendChild(row);
+            }
+
+            const myModal = new bootstrap.Modal(document.getElementById('detailModal'));
+            myModal.show();
+        }
+
+        // Fungsi untuk menampilkan modal pembayaran
+        function showPaymentModal(status) {
+            const modalBody = document.getElementById('payment-modal-body');
+            modalBody.innerHTML = '';
+            
+            let statusText = status === 'Lunas' ? 'Sudah Lunas' : 'Belum Lunas';
+            let statusColor = status === 'Lunas' ? 'text-green-500' : 'text-red-500';
+
+            modalBody.innerHTML = `
+                <p class="text-xl font-bold mb-2">Status Pembayaran</p>
+                <p class="text-3xl font-extrabold ${statusColor}">${statusText}</p>
+            `;
+
+            const myModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+            myModal.show();
+        }
+        
+        // Fungsi untuk menampilkan modal profil travel partner
+        function showProfileModal(data) {
+            const modalBody = document.getElementById('profile-modal-body');
+            modalBody.innerHTML = '';
+            
+            const profileHtml = `
+                <p><span class="font-bold">Nama Travel:</span> ${data.name}</p>
+                <p><span class="font-bold">PIC:</span> ${data.pic}</p>
+                <p><span class="font-bold">Alamat:</span> ${data.address}</p>
+                <p><span class="font-bold">No. Telepon:</span> ${data.phone}</p>
+            `;
+            modalBody.innerHTML = profileHtml;
+            
+            const myModal = new bootstrap.Modal(document.getElementById('profileModal'));
+            myModal.show();
+        }
+        
+        // Fungsi untuk menampilkan modal detail travel partner yang baru
+        function showTravelPartnerDetail(partnerData) {
+            const modalBody = document.getElementById('travel-partner-detail-body');
+            modalBody.innerHTML = '';
+
+            const salesChartData = {
+                labels: ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],
+                datasets: [{
+                    label: 'Seat Terjual',
+                    data: partnerData.weeklySales,
+                    tension: .35,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    borderColor: '#93c5fd',
+                    backgroundColor: 'rgba(59,130,246,.1)',
+                }]
+            };
+
+            const contentHtml = `
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-lg bg-blue-100 text-blue-600 font-bold p-3 text-2xl">${partnerData.name.charAt(0)}</div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800 mb-0">${partnerData.name}</h1>
+                            <div class="text-gray-500 text-sm">PIC: ${partnerData.pic} · Telp: ${partnerData.phone}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="dashboard-card p-4">
+                            <div class="text-gray-500 text-sm mb-1">Total Alokasi Seat</div>
+                            <div class="text-xl font-bold text-blue-600">${partnerData.totalAllocatedSeats}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card p-4">
+                            <div class="text-gray-500 text-sm mb-1">Seat Terjual</div>
+                            <div class="text-xl font-bold text-green-600">${partnerData.seatsSold}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card p-4">
+                            <div class="text-gray-500 text-sm mb-1">Revenue</div>
+                            <div class="text-xl font-bold text-green-600">Rp ${new Intl.NumberFormat('id-ID').format(partnerData.revenue)}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card p-4">
+                            <div class="text-gray-500 text-sm mb-1">Piutang Berjalan</div>
+                            <div class="text-xl font-bold text-red-600">Rp ${new Intl.NumberFormat('id-ID').format(partnerData.accountsReceivable)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-7">
+                        <div class="dashboard-card p-4 h-full">
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">Tren Penjualan (12 minggu)</h4>
+                            <canvas id="travelPartnerSalesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="dashboard-card p-4 h-full">
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">Informasi Kontrak & Kontak</h4>
+                            <p class="text-sm text-gray-500 mb-1">Status Kontrak: <span class="font-bold text-gray-800">${partnerData.contractStatus}</span></p>
+                            <p class="text-sm text-gray-500 mb-1">SLA Pembayaran: <span class="font-bold text-gray-800">${partnerData.sla}</span></p>
+                            <hr class="my-2">
+                            <p class="text-sm text-gray-500 mb-1"><span class="font-bold">PIC:</span> ${partnerData.pic}</p>
+                            <p class="text-sm text-gray-500 mb-1"><span class="font-bold">Alamat:</span> ${partnerData.address}</p>
+                            <p class="text-sm text-gray-500 mb-1"><span class="font-bold">Telepon:</span> ${partnerData.phone}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card p-4">
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Catatan Internal</h4>
+                    <ul class="list-disc list-inside text-gray-600">
+                        ${partnerData.notes.map(note => `<li>${note}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            modalBody.innerHTML = contentHtml;
+            const myModal = new bootstrap.Modal(document.getElementById('travelPartnerDetailModal'));
+            myModal.show();
+            
+            // Render the chart after the modal is shown
+            setTimeout(() => {
+                const ctx = document.getElementById('travelPartnerSalesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: salesChartData,
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: { grid: { color: 'rgba(0,0,0,0.05)' } },
+                            y: { grid: { color: 'rgba(0,0,0,0.05)' }, beginAtZero: true }
+                        }
+                    }
+                });
+            }, 500); // Small delay to ensure canvas is visible and ready
+        }
+
+        // Fungsi untuk menampilkan modal dokumen
+        function showDocumentsModal(documents) {
+            const documentsList = document.getElementById('documents-list');
+            documentsList.innerHTML = '';
+
+            if (documents.length > 0) {
+                documents.forEach(doc => {
+                    const docItem = document.createElement('li');
+                    docItem.className = 'list-group-item d-flex justify-content-between align-items-center bg-gray-100 border border-gray-200 rounded-md mb-2';
+                    docItem.innerHTML = `
+                        <a href="${doc.url}" target="_blank" class="text-blue-600 hover:underline flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                            <span>${doc.name}</span>
+                        </a>
+                        <a href="${doc.url}" download="${doc.name}" class="btn btn-sm btn-outline-secondary rounded-md">Unduh</a>
+                    `;
+                    documentsList.appendChild(docItem);
+                });
+            } else {
+                documentsList.innerHTML = '<p class="text-gray-500">Tidak ada dokumen kontrak.</p>';
+            }
+
+            const myModal = new bootstrap.Modal(document.getElementById('documentsModal'));
+            myModal.show();
+        }
+
+        // Fungsi untuk render tabel penumpang
+        function renderPassengerTable(data) {
+            const tableBody = document.getElementById('passenger-table-body');
+            tableBody.innerHTML = '';
+            data.forEach(passenger => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${passenger.nama}</td>
+                    <td>${passenger.tujuan}</td>
+                    <td>${passenger.kategori}</td>
+                    <td>${passenger.isTravelPartner ? passenger.travelPartner : 'Tidak Ada'}</td>
+                    <td>${passenger.seat}</td>
+                    <td>${passenger.flightId}</td>
+                    <td><button class="btn btn-sm btn-info text-white rounded-md" onclick='showDetails(${JSON.stringify(passenger)})'>Detail</button></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Fungsi untuk render tabel travel partner
+        function renderTravelPartnerTable() {
+            const travelTableBody = document.getElementById('travel-table-body');
+            travelTableBody.innerHTML = '';
+            travelPartnersData.forEach(partner => {
+                const contribution = (partner.passengers / partner.quota) * 100;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${partner.name}</td>
+                    <td>${partner.quota}</td>
+                    <td>${partner.passengers}</td>
+                    <td>${contribution.toFixed(2)}%</td>
+                    <td class="flex gap-2">
+                        <button class="btn btn-sm btn-info text-white rounded-md" onclick='showTravelPartnerDetail(${JSON.stringify(partner)})'>
+                            Lihat
+                        </button>
+                        <button class="btn btn-sm btn-warning text-white rounded-md" onclick='showPaymentModal("${partner.paymentStatus}")'>
+                            ${partner.paymentStatus}
+                        </button>
+                        <button class="btn btn-sm btn-primary rounded-md" onclick='showDocumentsModal(${JSON.stringify(partner.documents)})'>
+                            Dokumen
+                        </button>
+                    </td>
+                `;
+                travelTableBody.appendChild(row);
+            });
+        }
+        
+        // Fungsi untuk render dashboard
+        function renderDashboard() {
+            const totalPassengers = dummyData.length;
+            document.getElementById('total-passengers').textContent = totalPassengers;
+
+            const totalRevenue = dummyData.reduce((sum, passenger) => sum + passenger.revenue, 0);
+            document.getElementById('total-revenue').textContent = `Rp ${new Intl.NumberFormat('id-ID').format(totalRevenue)}`;
+
+            const travelPartners = new Set(dummyData.filter(p => p.isTravelPartner).map(p => p.travelPartner));
+            document.getElementById('total-travel-partners').textContent = travelPartners.size;
+        }
+
+        // Fungsi untuk render grafik mingguan menggunakan Chart.js
+        function renderWeeklyChart() {
+            if (weeklyChartInstance) {
+                weeklyChartInstance.destroy();
+            }
+            const ctx = document.getElementById('weekly-chart').getContext('2d');
+            const weeklyData = [15, 20, 25, 35, 40, 48, 50]; // Contoh data penumpang per hari
+            weeklyChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+                    datasets: [{
+                        label: 'Jumlah Penumpang',
+                        data: weeklyData,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fungsi untuk render grafik travel partner
+        function renderTravelPartnerChart() {
+            if (travelPartnerChartInstance) {
+                travelPartnerChartInstance.destroy();
+            }
+            const ctx = document.getElementById('travel-partner-chart').getContext('2d');
+            const travelCounts = dummyData.reduce((acc, p) => {
+                if (p.isTravelPartner) {
+                    acc[p.travelPartner] = (acc[p.travelPartner] || 0) + 1;
+                }
+                return acc;
+            }, {});
+            
+            const labels = Object.keys(travelCounts);
+            const data = Object.values(travelCounts);
+
+            travelPartnerChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Penumpang',
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.6)',
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(75, 192, 192, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fungsi untuk render grafik revenue mingguan
+        function renderWeeklyRevenueChart() {
+            if (weeklyRevenueChartInstance) {
+                weeklyRevenueChartInstance.destroy();
+            }
+             const ctx = document.getElementById('weekly-revenue-chart').getContext('2d');
+             weeklyRevenueChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: weeklyRevenueData,
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value, index, values) {
+                                    return 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += 'Rp ' + new Intl.NumberFormat('id-ID').format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fungsi untuk merender chart revenue utama dengan filter
+        function renderRevenueChart(filter) {
+            if (revenueChartInstance) {
+                revenueChartInstance.destroy();
+            }
+
+            let labels = [];
+            let data = [];
+            let totalRevenue = 0;
+
+            if (filter === 'harian') {
+                const dailyRevenue = dummyData.reduce((acc, p) => {
+                    const date = p.tanggal;
+                    acc[date] = (acc[date] || 0) + p.revenue;
+                    return acc;
+                }, {});
+                labels = Object.keys(dailyRevenue);
+                data = Object.values(dailyRevenue);
+                totalRevenue = data.reduce((sum, val) => sum + val, 0);
+            } else if (filter === 'mingguan') {
+                const weeklyRevenue = weeklyRevenueData.datasets[0].data;
+                const weeklyLabels = weeklyRevenueData.labels;
+                labels = weeklyLabels;
+                data = weeklyRevenue;
+                totalRevenue = data.reduce((sum, val) => sum + val, 0);
+            } else if (filter === 'bulanan') {
+                labels = monthlyData.map(d => d.bulan);
+                data = monthlyData.map(d => d.revenue);
+                totalRevenue = data.reduce((sum, val) => sum + val, 0);
+            }
+
+            document.getElementById('current-revenue-total').textContent = `Rp ${new Intl.NumberFormat('id-ID').format(totalRevenue)}`;
+
+            const ctx = document.getElementById('revenue-chart-main').getContext('2d');
+            revenueChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Revenue',
+                        data: data,
+                        backgroundColor: '#059669',
+                        borderColor: '#065f46',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value, index, values) {
+                                    return 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += 'Rp ' + new Intl.NumberFormat('id-ID').format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Fungsi untuk merender semua grafik forecast
+        function renderForecastCharts() {
+            renderPassengerForecastChart();
+            renderRevenueForecastChart();
+            renderSLFForecastChart();
+        }
+
+        // Fungsi untuk merender grafik passenger forecast
+        function renderPassengerForecastChart() {
+             if (passengerForecastChartInstance) {
+                passengerForecastChartInstance.destroy();
+            }
+            const labels = monthlyData.map(d => d.bulan);
+            const historicalData = monthlyData.map(d => d.penumpang);
+
+            const lastMonthPassengers = historicalData[historicalData.length - 1];
+            const forecastPassengers = lastMonthPassengers * 1.15;
+            
+            labels.push('Prediksi');
+            const forecastData = [...historicalData, forecastPassengers];
+
+            const ctx = document.getElementById('passenger-forecast-chart').getContext('2d');
+            passengerForecastChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Penumpang',
+                        data: forecastData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        fill: false,
+                        tension: 0.4,
+                        segment: {
+                            borderColor: ctx => {
+                                const index = ctx.p0DataIndex;
+                                return index === historicalData.length - 1 ? '#ef4444' : '#10b981';
+                            },
+                            borderDash: ctx => {
+                                const index = ctx.p0DataIndex;
+                                return index === historicalData.length - 1 ? [6, 6] : [];
+                            }
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Fungsi untuk merender grafik revenue forecast
+        function renderRevenueForecastChart() {
+             if (revenueForecastChartInstance) {
+                revenueForecastChartInstance.destroy();
+            }
+            const labels = monthlyData.map(d => d.bulan);
+            const historicalData = monthlyData.map(d => d.revenue);
+
+            const lastMonthRevenue = historicalData[historicalData.length - 1];
+            const forecastRevenue = lastMonthRevenue * 1.12;
+            
+            labels.push('Prediksi');
+            const forecastData = [...historicalData, forecastRevenue];
+
+            const ctx = document.getElementById('revenue-forecast-chart').getContext('2d');
+            revenueForecastChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Revenue',
+                        data: forecastData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        fill: false,
+                        tension: 0.4,
+                        segment: {
+                            borderColor: ctx => {
+                                const index = ctx.p0DataIndex;
+                                return index === historicalData.length - 1 ? '#ef4444' : '#3b82f6';
+                            },
+                            borderDash: ctx => {
+                                const index = ctx.p0DataIndex;
+                                return index === historicalData.length - 1 ? [6, 6] : [];
+                            }
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value, index, values) {
+                                    return 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Fungsi untuk merender grafik SLF forecast
+        function renderSLFForecastChart() {
+             if (slfForecastChartInstance) {
+                slfForecastChartInstance.destroy();
+            }
+            const labels = monthlyData.map(d => d.bulan);
+            const historicalData = monthlyData.map(d => (d.penumpang / d.totalSeats) * 100);
+
+            const lastSLF = historicalData[historicalData.length - 1];
+            const forecastSLF = lastSLF * 1.05;
+            
+            labels.push('Prediksi');
+            const forecastData = [...historicalData, forecastSLF];
+
+            const ctx = document.getElementById('slf-forecast-chart').getContext('2d');
+            slfForecastChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Seat Load Factor (%)',
+                        data: forecastData,
+                        borderColor: '#fbbf24',
+                        backgroundColor: 'rgba(251, 191, 36, 0.2)',
+                        fill: false,
+                        tension: 0.4,
+                        segment: {
+                            borderColor: ctx => {
+                                const index = ctx.p0DataIndex;
+                                return index === historicalData.length - 1 ? '#ef4444' : '#fbbf24';
+                            },
+                            borderDash: ctx => {
+                                const index = ctx.p0DataIndex;
+                                return index === historicalData.length - 1 ? [6, 6] : [];
+                            }
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fungsi untuk menambahkan travel partner baru
+        function addTravelPartner() {
+            const travelNameInput = document.getElementById('travel-name');
+            const seatQuotaInput = document.getElementById('seat-quota');
+            const picInput = document.getElementById('pic');
+            const addressInput = document.getElementById('address');
+            const phoneInput = document.getElementById('phone');
+
+
+            const newPartnerName = travelNameInput.value.trim();
+            const newSeatQuota = parseInt(seatQuotaInput.value);
+            const newPic = picInput.value.trim();
+            const newAddress = addressInput.value.trim();
+            const newPhone = phoneInput.value.trim();
+
+            if (newPartnerName && !isNaN(newSeatQuota)) {
+                travelPartnersData.push({
+                    name: newPartnerName,
+                    quota: newSeatQuota,
+                    passengers: 0,
+                    paymentStatus: 'Belum Lunas',
+                    pic: newPic,
+                    address: newAddress,
+                    phone: newPhone,
+                    totalAllocatedSeats: 0,
+                    seatsSold: 0,
+                    revenue: 0,
+                    accountsReceivable: 0,
+                    contractStatus: "Belum Ada",
+                    sla: "Belum Ada",
+                    weeklySales: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    documents: [],
+                    notes: []
+                });
+                renderTravelPartnerTable();
+                travelNameInput.value = '';
+                seatQuotaInput.value = '';
+                picInput.value = '';
+                addressInput.value = '';
+                phoneInput.value = '';
+            } else {
+                alert('Silakan isi nama travel dan kuota seat yang valid.');
+            }
+        }
+
+        // Inisialisasi aplikasi saat DOM dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tambahkan event listener untuk navigasi
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', handleNavigation);
+            });
+
+            // Tambahkan event listener untuk filter revenue
+            document.getElementById('daily-revenue-btn').addEventListener('click', () => {
+                renderRevenueChart('harian');
+                document.getElementById('daily-revenue-btn').classList.remove('btn-outline-primary');
+                document.getElementById('daily-revenue-btn').classList.add('btn-primary');
+                document.getElementById('weekly-revenue-btn').classList.remove('btn-primary');
+                document.getElementById('weekly-revenue-btn').classList.add('btn-outline-primary');
+                document.getElementById('monthly-revenue-btn').classList.remove('btn-primary');
+                document.getElementById('monthly-revenue-btn').classList.add('btn-outline-primary');
+            });
+            document.getElementById('weekly-revenue-btn').addEventListener('click', () => {
+                renderRevenueChart('mingguan');
+                document.getElementById('weekly-revenue-btn').classList.remove('btn-outline-primary');
+                document.getElementById('weekly-revenue-btn').classList.add('btn-primary');
+                document.getElementById('daily-revenue-btn').classList.remove('btn-primary');
+                document.getElementById('daily-revenue-btn').classList.add('btn-outline-primary');
+                document.getElementById('monthly-revenue-btn').classList.remove('btn-primary');
+                document.getElementById('monthly-revenue-btn').classList.add('btn-outline-primary');
+            });
+            document.getElementById('monthly-revenue-btn').addEventListener('click', () => {
+                renderRevenueChart('bulanan');
+                document.getElementById('monthly-revenue-btn').classList.remove('btn-outline-primary');
+                document.getElementById('monthly-revenue-btn').classList.add('btn-primary');
+                document.getElementById('daily-revenue-btn').classList.remove('btn-primary');
+                document.getElementById('daily-revenue-btn').classList.add('btn-outline-primary');
+                document.getElementById('weekly-revenue-btn').classList.remove('btn-primary');
+                document.getElementById('weekly-revenue-btn').classList.add('btn-outline-primary');
+            });
+
+            // Tambahkan event listener untuk tombol tambah travel partner
+            document.getElementById('add-travel-btn').addEventListener('click', addTravelPartner);
+
+            // Tampilkan dashboard saat pertama kali dibuka
+            renderDashboard();
+            renderPassengerTable(dummyData);
+            renderTravelPartnerTable();
+            renderWeeklyChart();
+            renderTravelPartnerChart();
+            renderWeeklyRevenueChart();
+
+            // Tambahkan event listener untuk pencarian
+            document.getElementById('search-input').addEventListener('keyup', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredData = dummyData.filter(passenger => 
+                    passenger.nama.toLowerCase().includes(searchTerm) || 
+                    passenger.tujuan.toLowerCase().includes(searchTerm)
+                );
+                renderPassengerTable(filteredData);
+            });
+        });
+    </script>
+</body>
+</html>
